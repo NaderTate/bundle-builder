@@ -1,0 +1,40 @@
+{
+  "name": "bundle-builder",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "lint": "oxlint",
+    "test": "vitest run",
+    "check:e2e": "node scripts/e2e.mjs",
+    "check:layout": "node scripts/layout-check.mjs",
+    "check:diff": "node scripts/figma-diff.mjs --url http://127.0.0.1:5180/ --ref .figma/desktop.png --width 1440",
+    "check:responsive": "node scripts/responsive-shots.mjs"
+  },
+  "dependencies": {
+    "@fontsource/albert-sans": "^5.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "oxlint": "^1.94.0",
+    "pixelmatch": "^8.0.0",
+    "playwright": "^1.65.2",
+    "pngjs": "^7.0.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=20.19"
+  }
+}

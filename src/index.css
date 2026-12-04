@@ -1,0 +1,49 @@
+@import '@fontsource/albert-sans/400.css';
+@import '@fontsource/albert-sans/400-italic.css';
+@import '@fontsource/albert-sans/500.css';
+@import '@fontsource/albert-sans/600.css';
+@import '@fontsource/albert-sans/700.css';
+@import 'tailwindcss';
+
+/* Design tokens from the Figma file (variable names in comments). */
+@theme {
+  /* The design uses Gilroy (commercial). It is used when installed; Albert Sans is the closest free match. */
+  --font-sans: 'Gilroy', 'Albert Sans', ui-sans-serif, system-ui, sans-serif;
+
+  --color-purple: #4e2fd2; /* core/wyze purple */
+  --color-obsidian: #0b0d10; /* Gray-C/Obsidian */
+  --color-ink: #1f1f1f;
+  --color-ink-75: rgb(31 31 31 / 0.75);
+  --color-label: #484848;
+  --color-gray-200: #f0f4f7; /* Gray-C/200 */
+  --color-gray-300: #e6ebf0; /* Gray-C/300 */
+  --color-gray-400: #ced6de; /* Gray-C/400 */
+  --color-gray-500: #a8b2bd; /* Gray-C/500 */
+  --color-gray-600: #6f7882; /* Gray-C/600 */
+  --color-gray-70: #575757; /* utility/gray-70 */
+  --color-panel: #edf4ff;
+  --color-sale: #d8392b;
+  --color-teal: #0aa288;
+  --color-link: #0000ee;
+  --color-chip-border: #cccccc;
+  --color-disabled: #f1f1f2;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body {
+    margin: 0;
+    background: #fff;
+    color: var(--color-obsidian);
+    font-family: var(--font-sans);
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
