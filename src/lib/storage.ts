@@ -1,5 +1,5 @@
 import type { BundleState, Catalog } from '../types'
-import { parseLineKey } from './bundle'
+import { enforceRules, parseLineKey, productsById } from './bundle'
 
 export const STORAGE_KEY = 'bundle-builder:saved-system'
 const VERSION = 1
@@ -10,45 +10,46 @@ interface SavedSystem {
   state: BundleState
 }
 
-export function saveSystem(state: BundleState, storage: Storage = localStorage) {
+/** Returns false when storage is unavailable (blocked cookies, private mode) or full. */
+export function saveSystem(state: BundleState, storage?: Storage): boolean {
   const payload: SavedSystem = { version: VERSION, savedAt: new Date().toISOString(), state }
-  storage.setItem(STORAGE_KEY, JSON.stringify(payload))
+  try {
+    const store = storage ?? window.localStorage
+    store.setItem(STORAGE_KEY, JSON.stringify(payload))
+    return true
+  } catch {
+    return false
+  }
 }
 
-/** Returns the saved system, cleaned against the current catalog, or null if none/invalid. */
-export function loadSystem(catalog: Catalog, storage: Storage = localStorage): BundleState | null {
-  let parsed: SavedSystem
+/** The saved system, checked against the current catalog, or null when there is none or it can't be read. */
+export function loadSystem(catalog: Catalog, storage?: Storage): BundleState | null {
+  let saved: SavedSystem
   try {
-    const raw = storage.getItem(STORAGE_KEY)
+    const raw = (storage ?? window.localStorage).getItem(STORAGE_KEY)
     if (!raw) return null
-    parsed = JSON.parse(raw)
+    saved = JSON.parse(raw)
   } catch {
     return null
   }
-  if (parsed?.version !== VERSION || typeof parsed.state !== 'object' || !parsed.state) return null
+  if (saved?.version !== VERSION || typeof saved.state !== 'object' || !saved.state) return null
 
-  const products = new Map(catalog.products.map((p) => [p.id, p]))
+  const products = productsById(catalog)
   const quantities: Record<string, number> = {}
-  for (const [key, qty] of Object.entries(parsed.state.quantities ?? {})) {
+  for (const [key, qty] of Object.entries(saved.state.quantities ?? {})) {
     const { productId, variantId } = parseLineKey(key)
     const product = products.get(productId)
     if (!product || typeof qty !== 'number' || !(qty > 0)) continue
-    const hasVariants = Boolean(product.variants?.length)
-    if (hasVariants !== Boolean(variantId)) continue
-    if (variantId && !product.variants!.some((v) => v.id === variantId)) continue
-    quantities[key] = Math.floor(qty)
+    const variants = product.variants ?? []
+    const validLine = variantId ? variants.some((v) => v.id === variantId) : variants.length === 0
+    if (validLine) quantities[key] = Math.floor(qty)
   }
 
-  const activeVariants: Record<string, string> = { ...catalog.seed.activeVariants }
-  for (const [productId, variantId] of Object.entries(parsed.state.activeVariants ?? {})) {
+  const activeVariants = { ...catalog.seed.activeVariants }
+  for (const [productId, variantId] of Object.entries(saved.state.activeVariants ?? {})) {
     if (products.get(productId)?.variants?.some((v) => v.id === variantId)) activeVariants[productId] = variantId
   }
 
-  // Required items always stay in the system at their seeded quantity.
-  for (const p of catalog.products) {
-    if (p.required && catalog.seed.quantities[p.id]) quantities[p.id] = catalog.seed.quantities[p.id]
-  }
-
-  const openStep = catalog.steps.some((s) => s.id === parsed.state.openStep) ? parsed.state.openStep : null
-  return { openStep, quantities, activeVariants }
+  const openStep = catalog.steps.some((s) => s.id === saved.state.openStep) ? saved.state.openStep : null
+  return enforceRules(catalog, { openStep, quantities, activeVariants })
 }

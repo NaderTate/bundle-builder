@@ -1,7 +1,7 @@
 // Screenshot a served page at a fixed width with Playwright, diff vs a Figma PNG export.
 //
 // Usage:
-//   node scripts/figma-diff.mjs --url http://127.0.0.1:3100/e2e/leads-v2 --ref .figma/section.png --width 1440 [--threshold 0.05] [--selector "#node"]
+//   node scripts/figma-diff.mjs --url http://127.0.0.1:5180/ --ref .figma/desktop.png --width 1440 [--threshold 0.05] [--selector "[data-testid=review]"]
 //
 // Exits non-zero when the mismatch ratio exceeds --threshold. Writes an annotated diff PNG to .diff/.
 
@@ -36,14 +36,6 @@ const refPng = PNG.sync.read(fs.readFileSync(ref))
 const browser = await chromium.launch()
 const page = await browser.newPage({ viewport: { width, height: Math.max(refPng.height, 900) }, deviceScaleFactor: 1 })
 await page.goto(url, { waitUntil: 'networkidle' })
-
-// Hide the Next.js dev-tools indicator/overlay so it never pollutes the screenshot.
-await page
-  .addStyleTag({
-    content:
-      'nextjs-portal, [data-next-badge-root], [data-nextjs-dev-tools-button], #__next-build-watcher { display: none !important; }',
-  })
-  .catch(() => {})
 
 const target = selector ? page.locator(selector).first() : page
 const shotBuf = await target.screenshot(selector ? {} : { fullPage: true })

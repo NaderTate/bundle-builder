@@ -12,10 +12,10 @@ page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
 page.on('pageerror', (e) => errors.push(String(e)))
 await page.goto(url, { waitUntil: 'networkidle' })
 
-const step = (id) => page.locator(`[data-figma=step-${id}]`)
+const step = (id) => page.locator(`[data-testid=step-${id}]`)
 const card = (id) => page.locator(`[data-product=${id}]`)
-const line = (key) => page.locator(`[data-figma=review] [data-line="${key}"]`)
-const total = async () => (await page.locator('[data-figma=total]').innerText()).replace(/\s+/g, ' ')
+const line = (key) => page.locator(`[data-testid=review] [data-line="${key}"]`)
+const total = async () => (await page.locator('[data-testid=total]').innerText()).replace(/\s+/g, ' ')
 let n = 0
 const check = async (name, fn) => {
   await fn()
@@ -28,7 +28,7 @@ await check('loads like the design', async () => {
   assert.equal(await step('cameras').locator('button[aria-expanded]').getAttribute('aria-expanded'), 'true')
   assert.equal(await step('plan').locator('button[aria-expanded]').getAttribute('aria-expanded'), 'false')
   assert.match(await total(), /\$238\.81\s*(Total )?\$187\.89/)
-  assert.equal(await page.locator('[data-figma=review] [data-line]').count(), 6)
+  assert.equal(await page.locator('[data-testid=review] [data-line]').count(), 6)
 })
 
 await check('variant: add 2 White floodlights, switch to Black -> stepper 0, White x2 stays in review', async () => {
@@ -38,12 +38,21 @@ await check('variant: add 2 White floodlights, switch to Black -> stepper 0, Whi
   await c.getByRole('button', { name: /Increase/ }).click()
   assert.match(await c.innerText(), /\n2\n/)
   await c.getByRole('radio', { name: 'Black' }).click()
-  assert.equal(await c.getByRole('radio', { name: 'Black' }).getAttribute('aria-checked'), 'true')
+  assert.equal(await c.getByRole('radio', { name: 'Black' }).isChecked(), true)
   assert.match(await c.innerText(), /\n0\n/)
   assert.match(await line('cam-floodlight-v2:white').innerText(), /2/)
   assert.equal(await line('cam-floodlight-v2:black').count(), 0)
   assert.match(await step('cameras').innerText(), /3 selected/)
   assert.match(await total(), /\$327\.85/) // 187.89 + 2 x 69.98
+})
+
+await check('color chips are a native radio group: arrow keys change the color', async () => {
+  const c = card('cam-v4')
+  await c.getByRole('radio', { name: 'White' }).focus()
+  await page.keyboard.press('ArrowRight')
+  assert.equal(await c.getByRole('radio', { name: 'Grey' }).isChecked(), true)
+  await page.keyboard.press('ArrowLeft')
+  assert.equal(await c.getByRole('radio', { name: 'White' }).isChecked(), true)
 })
 
 await check('both variants as separate review lines, labelled by color', async () => {
@@ -82,6 +91,7 @@ await check('accordion: Next opens the following step, headers toggle', async ()
   await step('cameras').getByRole('button', { name: /Next: Choose your plan/ }).click()
   assert.equal(await step('plan').locator('button[aria-expanded]').getAttribute('aria-expanded'), 'true')
   assert.equal(await step('cameras').locator('button[aria-expanded]').getAttribute('aria-expanded'), 'false')
+  assert.equal(await page.evaluate(() => document.activeElement?.id), 'step-header-plan', 'focus follows Next')
   assert.match(await step('plan').innerText(), /1 selected/)
   await step('plan').getByRole('button', { name: /Next: Choose your sensors/ }).click()
   assert.match(await step('sensors').innerText(), /2 selected/)
@@ -103,13 +113,13 @@ let before
 await check('save, reload -> restored exactly (quantities, variants, open step)', async () => {
   before = {
     total: await total(),
-    lines: await page.locator('[data-figma=review] [data-line]').evaluateAll((els) => els.map((e) => e.innerText)),
+    lines: await page.locator('[data-testid=review] [data-line]').evaluateAll((els) => els.map((e) => e.innerText)),
   }
   await page.getByRole('button', { name: 'Save my system for later' }).click()
   assert.match(await page.getByRole('status').innerText(), /Saved/)
   await page.reload({ waitUntil: 'networkidle' })
   assert.equal(await total(), before.total)
-  const lines = await page.locator('[data-figma=review] [data-line]').evaluateAll((els) => els.map((e) => e.innerText))
+  const lines = await page.locator('[data-testid=review] [data-line]').evaluateAll((els) => els.map((e) => e.innerText))
   assert.deepEqual(lines, before.lines)
   assert.equal(await step('plan').locator('button[aria-expanded]').getAttribute('aria-expanded'), 'true')
 })
@@ -120,7 +130,7 @@ await check('unsaved changes are not persisted; a fresh visitor gets the design 
   assert.equal(await total(), before.total)
   const fresh = await (await browser.newContext()).newPage()
   await fresh.goto(url, { waitUntil: 'networkidle' })
-  assert.match(await fresh.locator('[data-figma=total]').innerText(), /\$187\.89/)
+  assert.match(await fresh.locator('[data-testid=total]').innerText(), /\$187\.89/)
 })
 
 await check('checkout gives a confirmation', async () => {

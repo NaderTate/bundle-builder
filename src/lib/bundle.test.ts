@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import catalogData from '../data/catalog.json'
 import type { BundleState, Catalog } from '../types'
-import { activeVariantId, createReducer, lineLimits, reviewLines, selectedCount, totals } from './bundle'
+import {
+  activeVariantId,
+  createReducer,
+  formatMoney,
+  formatPrice,
+  lineLimits,
+  reviewLines,
+  savingsPercent,
+  selectedCount,
+  totals,
+} from './bundle'
 import { loadSystem, saveSystem, STORAGE_KEY } from './storage'
 
 const catalog = catalogData as Catalog
@@ -141,5 +151,50 @@ describe('save my system for later', () => {
     const restored = loadSystem(catalog, storage)!
     expect(restored.openStep).toBeNull()
     expect(restored.quantities).toEqual({ 'cam-v4:black': 2, 'sense-hub': 1 })
+  })
+
+  it('brings a saved system back within the current catalog rules', () => {
+    const storage = new MemoryStorage()
+    storage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ version: 1, state: { openStep: null, quantities: { 'cam-unlimited': 3 }, activeVariants: {} } }),
+    )
+    // Plan capped at 1, Cam v4 back at its minimum of 1, required hub added.
+    expect(loadSystem(catalog, storage)!.quantities).toEqual({ 'cam-unlimited': 1, 'cam-v4:white': 1, 'sense-hub': 1 })
+  })
+
+  it('survives storage that throws (blocked cookies, quota)', () => {
+    const blocked = new MemoryStorage()
+    blocked.getItem = () => {
+      throw new DOMException('denied', 'SecurityError')
+    }
+    blocked.setItem = () => {
+      throw new DOMException('full', 'QuotaExceededError')
+    }
+    expect(loadSystem(catalog, blocked)).toBeNull()
+    expect(saveSystem(seed(), blocked)).toBe(false)
+    expect(saveSystem(seed(), new MemoryStorage())).toBe(true)
+  })
+})
+
+describe('pricing', () => {
+  it('savings badge is computed from the prices', () => {
+    expect(savingsPercent(product('cam-v4'))).toBe(22)
+    expect(savingsPercent(product('cam-pan-v3'))).toBe(17)
+    expect(savingsPercent(product('duo-doorbell'))).toBe(0)
+  })
+
+  it('a paid shipping price counts in both totals, so savings only reflect item discounts', () => {
+    const paid = { ...catalog, shipping: { ...catalog.shipping, price: 5 } }
+    const t = totals(paid, reviewLines(paid, seed()))
+    expect(t.total).toBe(192.89)
+    expect(t.compareTotal).toBe(243.81)
+    expect(t.savings).toBe(50.92)
+  })
+
+  it('formats money in the catalog currency', () => {
+    expect(formatMoney(1234.5, 'USD')).toBe('$1,234.50')
+    expect(formatPrice(0, 'USD')).toBe('FREE')
+    expect(formatPrice(9.99, 'USD', '/mo')).toBe('$9.99/mo')
   })
 })

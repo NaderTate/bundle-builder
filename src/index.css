@@ -11,6 +11,7 @@
   --font-sans: 'Gilroy', 'Albert Sans', ui-sans-serif, system-ui, sans-serif;
 
   --color-purple: #4e2fd2; /* core/wyze purple */
+  --color-purple-hover: #3f22b8;
   --color-obsidian: #0b0d10; /* Gray-C/Obsidian */
   --color-ink: #1f1f1f;
   --color-ink-75: rgb(31 31 31 / 0.75);
@@ -24,6 +25,7 @@
   --color-panel: #edf4ff;
   --color-sale: #d8392b;
   --color-teal: #0aa288;
+  --color-teal-tint: rgb(29 240 187 / 0.04); /* selected color chip */
   --color-link: #0000ee;
   --color-chip-border: #cccccc;
   --color-disabled: #f1f1f2;

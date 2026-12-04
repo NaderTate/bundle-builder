@@ -26,10 +26,10 @@
     }
   ],
   "categories": [
-    { "id": "cameras", "label": "Cameras" },
-    { "id": "sensors", "label": "Sensors" },
+    { "id": "cameras", "label": "Cameras", "lineGap": 12 },
+    { "id": "sensors", "label": "Sensors", "insetThumbnails": true },
     { "id": "accessories", "label": "Accessories" },
-    { "id": "plan", "label": "Plan" }
+    { "id": "plan", "label": "Plan", "layout": "plan" }
   ],
   "products": [
     {
@@ -39,7 +39,7 @@
       "description": "The clearest Wyze Cam ever made.",
       "learnMoreUrl": "https://www.wyze.com/products/wyze-cam-v4",
       "image": "/assets/cam-v4.png",
-      "badge": "Save 22%",
+      "savingsBadge": true,
       "price": 27.98,
       "compareAt": 35.98,
       "minQty": 1,
@@ -56,7 +56,7 @@
       "description": "360° pan and 180° tilt security camera.",
       "learnMoreUrl": "https://www.wyze.com/products/wyze-cam-pan-v3",
       "image": "/assets/cam-pan-v3.png",
-      "badge": "Save 12%",
+      "savingsBadge": true,
       "price": 23.99,
       "compareAt": 28.99,
       "variants": [
@@ -71,7 +71,7 @@
       "description": "2K floodlight camera with a 160° wide-angle view for your garage.",
       "learnMoreUrl": "https://www.wyze.com/products/wyze-cam-floodlight-v2",
       "image": "/assets/floodlight-v2.png",
-      "badge": "Save 22%",
+      "savingsBadge": true,
       "price": 69.98,
       "compareAt": 89.98,
       "variants": [
@@ -126,7 +126,7 @@
     },
     {
       "id": "sense-hub",
-      "name": "Wyze Sense Hub (Required)",
+      "name": "Wyze Sense Hub",
       "category": "sensors",
       "description": "Connects your sensors to the Wyze app. Included free with every system.",
       "learnMoreUrl": "https://www.wyze.com/products/wyze-sense-hub",
@@ -147,7 +147,18 @@
   ],
   "shipping": { "label": "Fast Shipping", "icon": "/assets/delivery.svg", "price": 0, "compareAt": 5.99 },
   "financing": { "label": "as low as", "monthlyFactor": 0.10213 },
-  "guaranteeBadge": "/assets/satisfaction-badge.png",
+  "guarantee": {
+    "badge": "/assets/satisfaction-badge.png",
+    "badgeAlt": "100% Wyze satisfaction guarantee: try worry-free for 30 days",
+    "title": "30-day hassle-free returns",
+    "body": "If you’re not totally in love with the product, we will refund you 100%."
+  },
+  "copy": {
+    "pageTitle": "Let’s get started!",
+    "reviewTitle": "Your security system",
+    "reviewSubtitle": "Review your personalized protection system designed to keep what matters most safe."
+  },
+  "currency": "USD",
   "seed": {
     "openStep": "cameras",
     "quantities": {

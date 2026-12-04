@@ -11,11 +11,12 @@ export interface Product {
   description: string
   learnMoreUrl: string
   image: string
-  badge?: string
   price: number
   compareAt?: number
+  /** Shows a "Save N%" badge computed from price and compareAt. */
+  savingsBadge?: boolean
   priceSuffix?: string
-  /** Split name for branded plan titles, e.g. "Cam" + "Unlimited". */
+  /** Two-tone plan title, e.g. "Cam" + "Unlimited". */
   brandPrefix?: string
   brandName?: string
   variants?: Variant[]
@@ -23,7 +24,7 @@ export interface Product {
   minQty?: number
   /** Maximum total quantity across all variants (default unlimited). */
   maxQty?: number
-  /** Required items are locked at their quantity (both steppers disabled). */
+  /** Always in the system and locked at its quantity. */
   required?: boolean
 }
 
@@ -37,15 +38,23 @@ export interface Step {
 export interface Category {
   id: string
   label: string
+  /** "plan" renders the category as a single branded row instead of product lines. */
+  layout?: 'lines' | 'plan'
+  /** Vertical space between lines in px (default 8). */
+  lineGap?: number
+  /** Pads thumbnails for small product shots. */
+  insetThumbnails?: boolean
 }
 
 export interface Catalog {
+  currency: string
   steps: Step[]
   categories: Category[]
   products: Product[]
   shipping: { label: string; icon: string; price: number; compareAt?: number }
   financing: { label: string; monthlyFactor: number }
-  guaranteeBadge: string
+  guarantee: { badge: string; badgeAlt: string; title: string; body: string }
+  copy: { pageTitle: string; reviewTitle: string; reviewSubtitle: string }
   seed: BundleState
 }
 
